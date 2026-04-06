@@ -2,10 +2,14 @@
 # Called by the client-attached hook.
 # Starts the sync daemon for this session if it isn't already running.
 param(
-    [string]$Session,
+    [string]$Session   = '',
     [int]   $WtWindow  = 0,
     [string]$PluginDir = $PSScriptRoot
 )
+
+if (-not $Session) {
+    $Session = (& psmux display-message -p '#{session_name}' 2>&1 | Out-String).Trim()
+}
 
 $pidFile       = "$env:TEMP\psmux-wt-sync-$Session.pid"
 $createTabsFile = "$env:TEMP\psmux-wt-sync-$Session.new"

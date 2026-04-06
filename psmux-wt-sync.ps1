@@ -86,19 +86,20 @@ $stopScript  = "$SCRIPTS/stop-daemon.ps1"
 # Register hooks
 # ---------------------------------------------------------------------------
 
-# Mark newly created sessions so the daemon knows to open WT tabs.
+# Each script queries the session name itself at runtime via
+# 'psmux display-message -p #{session_name}' — avoids format-variable
+# interpolation issues when registering hooks from PowerShell.
+
 & $PSMUX set-hook -g after-new-session `
-    "run-shell 'pwsh -NoProfile -File \"$markScript\" -Session \"#{session_name}\"'" `
+    "run-shell 'pwsh -NoProfile -File \"$markScript\"'" `
     2>&1 | Out-Null
 
-# Start sync daemon when a client attaches.
 & $PSMUX set-hook -g client-attached `
-    "run-shell 'pwsh -NoProfile -File \"$startScript\" -Session \"#{session_name}\" -WtWindow $wtWindow -PluginDir \"$PLUGIN_DIR\"'" `
+    "run-shell 'pwsh -NoProfile -File \"$startScript\" -WtWindow $wtWindow -PluginDir \"$PLUGIN_DIR\"'" `
     2>&1 | Out-Null
 
-# Stop sync daemon when the last client detaches.
 & $PSMUX set-hook -g client-detached `
-    "run-shell 'pwsh -NoProfile -File \"$stopScript\" -Session \"#{session_name}\"'" `
+    "run-shell 'pwsh -NoProfile -File \"$stopScript\"'" `
     2>&1 | Out-Null
 
 Write-Host "psmux-wt-sync: loaded (rename-tab=$hasRenameTab, close-tab=$hasCloseTab, wt-window=$wtWindow)" -ForegroundColor DarkGray
